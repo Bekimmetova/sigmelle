@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sigmelle Games | Talabalar o'yinlari</title>
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --fg:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; }
+    @media (prefers-color-scheme: light) {
+      :root { --bg:#f1f5f9; --card:#ffffff; --fg:#0f172a; --muted:#475569; --accent:#0284c7; }
+    }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--fg);
+      font-family: system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+    header { padding:32px 20px 8px; text-align:center; }
+    h1 { margin:0 0 6px; font-size:clamp(1.8rem,5vw,2.6rem); }
+    header p { margin:0; color:var(--muted); }
+    .bar { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; padding:20px; }
+    input, select { padding:10px 12px; border-radius:8px; border:1px solid var(--muted);
+      background:var(--card); color:var(--fg); font-size:1rem; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+      gap:18px; max-width:1100px; margin:0 auto; padding:0 20px 40px; }
+    .card { background:var(--card); border-radius:14px; overflow:hidden;
+      display:flex; flex-direction:column; }
+    .cover { aspect-ratio:16/9; background:linear-gradient(135deg,var(--accent),#7c3aed);
+      display:flex; align-items:center; justify-content:center; font-size:2.2rem; }
+    .cover img { width:100%; height:100%; object-fit:cover; }
+    .body { padding:14px; display:flex; flex-direction:column; gap:8px; flex:1; }
+    .body h2 { margin:0; font-size:1.15rem; }
+    .meta { color:var(--muted); font-size:.9rem; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px;
+      background:var(--accent); color:#fff; font-size:.75rem; margin-right:6px; }
+    .btn { margin-top:auto; text-align:center; padding:10px; border-radius:8px;
+      background:var(--accent); color:#fff; text-decoration:none; font-weight:600; }
+    #empty { text-align:center; color:var(--muted); padding:40px; display:none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Sigmelle Games</h1>
+    <p>Talabalar yaratgan o'yinlar</p>
+  </header>
+  <div class="bar">
+    <input id="q" type="search" placeholder="O'yin yoki muallifni qidiring">
+    <select id="platform">
+      <option value="">Barcha platformalar</option>
+      <option>Web</option>
+      <option>Windows</option>
+      <option>Android</option>
+    </select>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div id="empty">Hech narsa topilmadi.</div>
+
+  <script>
+    let games = [];
+    const grid = document.getElementById('grid');
+    const empty = document.getElementById('empty');
+    const q = document.getElementById('q');
+    const platform = document.getElementById('platform');
+
+    function el(tag, cls, text) {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text) e.textContent = text;
+      return e;
+    }
+
+    function render() {
+      const term = q.value.trim().toLowerCase();
+      const plat = platform.value;
+      grid.innerHTML = '';
+      const list = games.filter(g =>
+        (!plat || g.platform === plat) &&
+        (!term || (g.title + ' ' + g.author).toLowerCase().includes(term)));
+      empty.style.display = list.length ? 'none' : 'block';
+
+      list.forEach(g => {
+        const card = el('div', 'card');
+        const cover = el('div', 'cover');
+        if (g.cover) {
+          const img = document.createElement('img');
+          img.src = g.cover; img.alt = g.title; img.loading = 'lazy';
+          cover.appendChild(img);
+        } else { cover.textContent = '🎮'; }
+
+        const body = el('div', 'body');
+        body.appendChild(el('h2', '', g.title));
+        body.appendChild(el('div', 'meta', 'Muallif: ' + g.author));
+        const tags = el('div');
+        tags.appendChild(el('span', 'tag', g.platform));
+        tags.appendChild(el('span', 'tag', g.tech));
+        body.appendChild(tags);
+        body.appendChild(el('div', 'meta', g.description));
+
+        const a = el('a', 'btn', g.platform === 'Web' ? "O'ynash" : 'Ochish');
+        a.href = g.link; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        body.appendChild(a);
+
+        card.appendChild(cover); card.appendChild(body);
+        grid.appendChild(card);
+      });
+    }
+
+    fetch('games.json')
+      .then(r => r.json())
+      .then(data => { games = data; render(); })
+      .catch(() => { empty.textContent = "Ma'lumotni yuklab bo'lmadi."; empty.style.display = 'block'; });
+
+    q.addEventListener('input', render);
+    platform.addEventListener('change', render);
+  </script>
+</body>
+</html>

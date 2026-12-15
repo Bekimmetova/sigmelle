@@ -1,0 +1,20 @@
+[
+  {
+    "title": "Namuna o'yin 1",
+    "author": "Talaba Ismi",
+    "platform": "Web",
+    "tech": "Unity",
+    "description": "Qisqa tavsif: o'yin nima haqida va qanday o'ynaladi.",
+    "link": "https://itch.io/",
+    "cover": ""
+  },
+  {
+    "title": "Namuna o'yin 2",
+    "author": "Talaba Ismi",
+    "platform": "Windows",
+    "tech": "C#",
+    "description": "Kompyuter uchun o'yin. Yuklab olib o'ynaladi.",
+    "link": "https://itch.io/",
+    "cover": ""
+  }
+]
